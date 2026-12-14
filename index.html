@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gold Signals</title>
+<style>
+body{background:#0f0f0f;color:white;font-family:Arial;text-align:center;padding:20px}
+.card{background:#1e1e1e;border-radius:20px;padding:20px;margin:15px auto;max-width:400px}
+.big{font-size:48px;font-weight:bold;margin:10px}
+.buy{color:#00ff88}.sell{color:#ff4444}.wait{color:#ffcc00}
+button{background:#f5c518;color:black;border:none;padding:15px 30px;border-radius:12px;font-size:18px;font-weight:bold}
+.box{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid #333}
+</style>
+</head>
+<body>
+<h1> GOLD SIGNALS</h1>
+<p>XAUUSD • 15min • Live</p>
+<div class="card">
+<div id="signal" class="big wait">LOADING...</div>
+<div id="price" style="font-size:28px">--</div>
+<div id="rsi">RSI: -- | EMA9: -- | EMA21: --</div>
+</div>
+<div class="card">
+<div class="box"><span>Entry</span><b id="entry">--</b></div>
+<div class="box"><span>Stop Loss</span><b id="sl" style="color:#ff4444">--</b></div>
+<div class="box"><span>Take Profit</span><b id="tp" style="color:#00ff88">--</b></div>
+<div class="box"><span>Status</span><b id="reason">--</b></div>
+</div>
+<button onclick="getSignal()"> REFRESH SIGNAL</button>
+<p id="time" style="color:#888">Last update: --</p>
+<p style="color:#888;font-size:12px">Demo only - test before real money</p>
+<script>
+const URL = "https://auhhxgmzqkdepkzdodco.supabase.co/functions/v1/gold-signal";
+const ANON = "sb_publishable_OBqC5WIz8t5wwuv8XtL39w_cuFoGHdU";
+async function getSignal(){
+ document.getElementById("signal").innerText="LOADING...";
+ try{
+  const res = await fetch(URL, {method:"POST", headers:{"Authorization":"Bearer "+ANON, "Content-Type":"application/json", "apikey":ANON}, body:"{}"});
+  const d = await res.json();
+  const sig = d.signal || "WAIT";
+  const el = document.getElementById("signal");
+  el.innerText = sig;
+  el.className = "big " + (sig==="BUY"?"buy":sig==="SELL"?"sell":"wait");
+  document.getElementById("price").innerText = "$" + Number(d.price).toFixed(2);
+  document.getElementById("rsi").innerText = "RSI: " + Number(d.rsi).toFixed(1) + " | EMA9: " + Number(d.ema9).toFixed(2) + " | EMA21: " + Number(d.ema21).toFixed(2);
+  if(sig==="BUY"){ document.getElementById("entry").innerText = Number(d.price).toFixed(2); document.getElementById("sl").innerText = (Number(d.price)-10).toFixed(2); document.getElementById("tp").innerText = (Number(d.price)+20).toFixed(2); }
+  if(sig==="SELL"){ document.getElementById("entry").innerText = Number(d.price).toFixed(2); document.getElementById("sl").innerText = (Number(d.price)+10).toFixed(2); document.getElementById("tp").innerText = (Number(d.price)-20).toFixed(2); }
+  if(sig==="WAIT"){ document.getElementById("entry").innerText="--"; document.getElementById("sl").innerText="--"; document.getElementById("tp").innerText="--"; }
+  document.getElementById("reason").innerText = sig==="WAIT" ? "No trade - wait for setup" : "EMA + RSI setup";
+  document.getElementById("time").innerText = "Last update: " + new Date().toLocaleTimeString();
+ }catch(e){ document.getElementById("signal").innerText="ERROR - TRY AGAIN"; }
+}
+getSignal();
+</script>
+</body>
+</html>
